@@ -18,6 +18,7 @@ user-data_creation() {
     username="admin_${id}"
     plain_pass="Azerty-123-${id}"
     hashed_pass=$(openssl passwd -6 "$PLAIN_PASS")
+    ip_addr=192.168.1.${id}/24"
     cat <<EOF > "${WORK_DIR}/user-data"
 autoinstall:
     version: 1
@@ -26,6 +27,15 @@ autoinstall:
   keyboard:
     layout: be
     variant: ""
+  network:
+    version: 2
+    ethernets:
+      id0:
+        match:
+          driver: virtio_net
+        dhcp4: false
+        addresses:
+          - ${ip_addr}
   identity:
     hostname: ${hostname}
     username: ${username}
