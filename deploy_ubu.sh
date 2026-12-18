@@ -88,6 +88,7 @@ if [ -z "$1" ] || ! [[ "$1" =~ ^[1-9][0-9]*$ ]]; then
     exit 1
 fi
 
+template_id=9000
 vms=$1
 vm=0
 while [ "$vm" -lt "$vms" ]; do
@@ -96,12 +97,10 @@ while [ "$vm" -lt "$vms" ]; do
     files_creation $id $workdir
     genisoimage -quiet -output "/var/lib/vz/template/iso/cidata-${id}.iso" -volid cidata -joliet -rock "${workdir}/user-data" "${workdir}/meta-data" "${workdir}/network-config"
     echo "iso image created"
-    qm create $id --name "UBU-SVR-${id}" --memory 2048 --cores 1 --cpu x86-64-v2-AES --net0 virtio,bridge=vmbr0 --vmstatestorage vm_storage
-    qm set $id --scsihw virtio-scsi-single
-    qm set $id --scsi0 local-virtmach:32
-    qm set $id --ide2 local:iso/ubuntu-26.04.01-live-server-amd64.iso,media=cdrom
+    qm clone $template_id $id --name "UBU-SVR-${id}" --full 1 --storage vm_storage
     qm set $id --ide3 local:iso/cidata-${id}.iso,media=cdrom
-    qm set $id --boot order="scsi0;ide2"
+    qm set $id --agent enabled=1
+    qm set $id --boot order="scsi0"
     qm set $id --onboot 1
     qm start $id
     echo "vm created"
