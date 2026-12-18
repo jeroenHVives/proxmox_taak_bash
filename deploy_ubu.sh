@@ -8,7 +8,7 @@ while [ "$vm" -le "$vms" ]; do
     qm set $id --scsi0 local-virtmach:32
     qm set $id --ide2 local:iso/ubuntu-26.04.01-live-server-amd64.iso,media=cdrom
     qm set $id --boot order=ide2
-    vm auto restart
+    qm set $id --onboot 1
     ubuntu server installeren
     50-cloud-init.yaml aanmaken en invullen (op server)
     hostname = ubu_server_{vm}
