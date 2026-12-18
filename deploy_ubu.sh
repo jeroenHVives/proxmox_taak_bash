@@ -19,8 +19,8 @@ user-data_creation() {
     username="admin_${id}"
     plain_pass="Azerty-123-${id}"
     hashed_pass=$(openssl passwd -6 "$plain_pass")
-    ip_addr="192.168.1.${id}/24"
-    cat <<EOF > "${WORK_DIR}/user-data"
+    ip_addr="172.30.9.${id}/24"
+    cat <<EOF > "${workdir}/user-data"
 autoinstall:
     version: 1
     locale: en_GB.UTF-8
@@ -75,7 +75,7 @@ files_creation() {
 vms=$1
 vm=1
 while [ "$vm" -le "$vms" ]; do
-    id=$((200 + $vm))
+    id=$((100 + $vm))
     workdir="/tmp/autoinstall_${id}"
     files_creation $id $workdir
     genisoimage -quiet -output "/var/lib/vz/template/iso/cidata-${id}.iso" -volid cidata -joliet -rock "${workdir}/user-data" "${workdir}/meta-data"
