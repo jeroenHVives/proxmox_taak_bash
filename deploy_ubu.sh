@@ -88,7 +88,7 @@ if [ -z "$1" ] || ! [[ "$1" =~ ^[1-9][0-9]*$ ]]; then
     exit 1
 fi
 
-template_id=9000
+template_id=200
 vms=$1
 vm=0
 while [ "$vm" -lt "$vms" ]; do
