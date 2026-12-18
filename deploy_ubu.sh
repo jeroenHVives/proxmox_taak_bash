@@ -48,6 +48,9 @@ autoinstall:
       name: lvm
   packages:
     - qemu-guest-agent
+    - bind9
+    - apache2
+    - samba
   late-commands:
     - curtin in-target --target=/target -- systemctl enable qemu-guest-agent
 EOF
@@ -83,7 +86,6 @@ while [ "$vm" -le "$vms" ]; do
     qm set $id --onboot 1
     qm start $id
     rm -rf "$workdir"
-    50-cloud-init.yaml aanmaken en invullen (op server)
-    hostname = ubu_server_{vm}
-    apt install bind apache samba
 done
+
+echo "all the vm's are installed"
