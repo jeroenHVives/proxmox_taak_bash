@@ -18,7 +18,7 @@ user-data_creation() {
     username="admin_${id}"
     plain_pass="Azerty-123-${id}"
     hashed_pass=$(openssl passwd -6 "$PLAIN_PASS")
-    ip_addr=192.168.1.${id}/24"
+    ip_addr="192.168.1.${id}/24"
     cat <<EOF > "${WORK_DIR}/user-data"
 autoinstall:
     version: 1
