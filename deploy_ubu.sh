@@ -70,7 +70,7 @@ files_creation() {
 
 
 
-vms= $1
+vms=$1
 vm=1
 while [ "$vm" -le "$vms" ]; do
     id=$((200 + $vm))
