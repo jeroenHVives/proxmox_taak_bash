@@ -83,15 +83,20 @@ files_creation() {
 
 
 
+if [ -z "$1" ] || ! [[ "$1" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Gebruik: $0 <aantal_vms>"
+    exit 1
+fi
+
 vms=$1
-vm=1
-while [ "$vm" -le "$vms" ]; do
-    id=$((100 + $vm))
-    workdir="/tmp/autoinstall_${id}"
+vm=0
+while [ "$vm" -lt "$vms" ]; do
+    id=$((100 + vm))
+    workdir="/tmp/cloudinit_${id}"
     files_creation $id $workdir
     genisoimage -quiet -output "/var/lib/vz/template/iso/cidata-${id}.iso" -volid cidata -joliet -rock "${workdir}/user-data" "${workdir}/meta-data" "${workdir}/network-config"
     echo "iso image created"
-    qm create $id --name "UBU-SVR-$vm" --memory 2048 -cores 1 --cpu x86-64-v2-AES --net0 virtio,bridge=vmbr0 --vmstatestorage vm_storage
+    qm create $id --name "UBU-SVR-${id}" --memory 2048 --cores 1 --cpu x86-64-v2-AES --net0 virtio,bridge=vmbr0 --vmstatestorage vm_storage
     qm set $id --scsihw virtio-scsi-single
     qm set $id --scsi0 local-virtmach:32
     qm set $id --ide2 local:iso/ubuntu-26.04.01-live-server-amd64.iso,media=cdrom
@@ -101,6 +106,7 @@ while [ "$vm" -le "$vms" ]; do
     qm start $id
     echo "vm created"
     rm -rf "$workdir"
+    vm=$((vm + 1))
 done
 
 echo "all the vm's are installed"
