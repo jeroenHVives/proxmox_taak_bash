@@ -1,4 +1,4 @@
-#/bin/bash
+#!/bin/bash
 
 #$1 workdir, $2 hostname
 meta-data_creation() {
@@ -19,41 +19,25 @@ user-data_creation() {
     username="admin_${id}"
     plain_pass="Azerty-123-${id}"
     hashed_pass=$(openssl passwd -6 "$plain_pass")
-    ip_addr="172.30.9.${id}/24"
     cat <<EOF > "${workdir}/user-data"
-autoinstall:
-    version: 1
-    locale: en_GB.UTF-8
-    timezone: Europe/Brussels
-  keyboard:
-    layout: be
-    variant: ""
-  network:
-    version: 2
-    ethernets:
-      id0:
-        match:
-          driver: virtio_net
-        dhcp4: false
-        addresses:
-          - ${ip_addr}
-  identity:
-    hostname: ${hostname}
-    username: ${username}
-    password: "${hashed_pass}"
-  ssh:
-    install-server: true
-    allow-pw: true
-  storage:
-    layout:
-      name: lvm
-  packages:
-    - qemu-guest-agent
-    - bind9
-    - apache2
-    - samba
-  late-commands:
-    - curtin in-target --target=/target -- systemctl enable qemu-guest-agent
+#cloud-config
+hostname: ${hostname}
+manage_etc_hosts: true
+locale: en_GB.UTF-8
+timezone: Europe/Brussels
+keyboard:
+  layout: be
+  variant: ""
+users:
+  - name: ${username}
+    groups: sudo
+    shell: /bin/bash
+    lock_passwd: false
+    passwd: "${hashed_pass}"
+    sudo: ALL=(ALL) ALL
+ssh_pwauth: true
+runcmd:
+  - systemctl enable --now qemu-guest-agent
 EOF
 echo "user-data created"
 }
