@@ -8,6 +8,7 @@ meta-data_creation() {
 instance-id: ${hostname}
 local-hostname: ${hostname}
 EOF
+echo "meta-data created"
 }
 
 #$1 workdir, $2 hostname, $3 id
@@ -54,7 +55,7 @@ autoinstall:
   late-commands:
     - curtin in-target --target=/target -- systemctl enable qemu-guest-agent
 EOF
-echo "VM ${VMID} (${HOSTNAME}) | User: ${USERNAME} | Pass: ${PLAIN_PASS}" >> /root/vm-credentials.txt
+echo "user-data created"
 }
 
 #$1 id, $2 workdir
@@ -65,6 +66,7 @@ files_creation() {
     mkdir -p "$workdir"
     meta-data_creation $workdir $hostname
     user-data_creation $workdir $hostname $id
+    echo "${workdir} and files created"
 }
 
 
@@ -77,6 +79,7 @@ while [ "$vm" -le "$vms" ]; do
     workdir="/tmp/autoinstall_${id}"
     files_creation $id $workdir
     genisoimage -quiet -output "/var/lib/vz/template/iso/cidata-${id}.iso" -volid cidata -joliet -rock "${workdir}/user-data" "${workdir}/meta-data"
+    echo "iso image created"
     qm create $id --name "UBU-SVR-$vm" --memory 2048 -cores 1 --cpu x86-64-v2-AES --net0 virtio,bridge=vmbr0 --vmstatestorage vm_storage
     qm set $id --scsihw virtio-scsi-single
     qm set $id --scsi0 local-virtmach:32
@@ -85,6 +88,7 @@ while [ "$vm" -le "$vms" ]; do
     qm set $id --boot order="scsi0;ide2"
     qm set $id --onboot 1
     qm start $id
+    echo "vm created"
     rm -rf "$workdir"
 done
 
