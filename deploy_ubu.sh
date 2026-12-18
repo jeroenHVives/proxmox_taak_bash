@@ -70,14 +70,14 @@ files_creation() {
 
 
 
-vms= 4
+vms= $1
 vm=1
 while [ "$vm" -le "$vms" ]; do
     id=$((200 + $vm))
     workdir="/tmp/autoinstall_${id}"
     files_creation $id $workdir
     genisoimage -quiet -output "/var/lib/vz/template/iso/cidata-${id}.iso" -volid cidata -joliet -rock "${workdir}/user-data" "${workdir}/meta-data"
-    qm create $id --name "UBU-SVR-$vm" --memory 2048 -cores 1 --cpu x86-64-v2-AES --net0 virtio,bridge=vmbr0
+    qm create $id --name "UBU-SVR-$vm" --memory 2048 -cores 1 --cpu x86-64-v2-AES --net0 virtio,bridge=vmbr0 --vmstatestorage vm_storage
     qm set $id --scsihw virtio-scsi-single
     qm set $id --scsi0 local-virtmach:32
     qm set $id --ide2 local:iso/ubuntu-26.04.01-live-server-amd64.iso,media=cdrom
