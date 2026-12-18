@@ -42,6 +42,32 @@ EOF
 echo "user-data created"
 }
 
+#$1 workdir, $2 id
+network-config_creation() {
+    local workdir=$1
+    local id=$2
+    ip_addr="172.30.9.${id}/16"
+    gateway="172.30.255.254"
+    dns="172.30.255.254"
+    cat <<EOF > "${workdir}/network-config"
+version: 2
+ethernets:
+  id0:
+    match:
+      driver: virtio_net
+    dhcp4: false
+    addresses:
+      - ${ip_addr}
+    routes:
+      - to: default
+        via: ${gateway}
+    nameservers:
+      addresses:
+        - ${dns}
+EOF
+echo "network-config created"
+}
+
 #$1 id, $2 workdir
 files_creation() {
     local id=$1
@@ -50,6 +76,7 @@ files_creation() {
     mkdir -p "$workdir"
     meta-data_creation $workdir $hostname
     user-data_creation $workdir $hostname $id
+    network-config_creation $workdir $id
     echo "${workdir} and files created"
 }
 
@@ -62,7 +89,7 @@ while [ "$vm" -le "$vms" ]; do
     id=$((100 + $vm))
     workdir="/tmp/autoinstall_${id}"
     files_creation $id $workdir
-    genisoimage -quiet -output "/var/lib/vz/template/iso/cidata-${id}.iso" -volid cidata -joliet -rock "${workdir}/user-data" "${workdir}/meta-data"
+    genisoimage -quiet -output "/var/lib/vz/template/iso/cidata-${id}.iso" -volid cidata -joliet -rock "${workdir}/user-data" "${workdir}/meta-data" "${workdir}/network-config"
     echo "iso image created"
     qm create $id --name "UBU-SVR-$vm" --memory 2048 -cores 1 --cpu x86-64-v2-AES --net0 virtio,bridge=vmbr0 --vmstatestorage vm_storage
     qm set $id --scsihw virtio-scsi-single
