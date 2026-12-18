@@ -1,0 +1,21 @@
+autoinstall:
+    version: 1
+    locale: en_GB.UTF-8
+    timezone: Europe/Brussels
+    keyboard:
+        layout: be
+        variant: ""
+    identity:
+        hostname: ubuntu-server
+        username: admin
+        password:
+    ssh:
+        install-server: true
+        allow-pw: true
+    storage:
+        layout:
+            name: lvm
+    packages:
+        - qemu-guest-agent
+    late-commands:
+        - curtin in-target --target=/target -- systemctl enable qemu-guest-agent
