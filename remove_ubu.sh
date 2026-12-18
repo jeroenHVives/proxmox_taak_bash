@@ -19,17 +19,17 @@ remove_vm() {
     fi
 }
 
-if [ -z "$1" ] || ! [[ "$1" =~ ^[1-9][0-9]*$ ]]; then
-    echo "Gebruik: $0 <aantal_vms>"
-    exit 1
-fi
-
-vms=$1
-vm=0
-while [ "$vm" -lt "$vms" ]; do
-    id=$((100 + vm))
+found=0
+for iso in /var/lib/vz/template/iso/cidata-*.iso; do
+    [ -e "$iso" ] || continue
+    found=1
+    id=$(basename "$iso" .iso)
+    id=${id#cidata-}
     remove_vm "$id"
-    vm=$((vm + 1))
 done
 
-echo "all the vm's are removed"
+if [ "$found" -eq 0 ]; then
+    echo "no deployed vm's found"
+else
+    echo "all the vm's are removed"
+fi
